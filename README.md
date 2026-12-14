@@ -1,6 +1,9 @@
 ## Clonar repositorio	
 git clone https://github.com/guilarte-yessika/taskflow-ia-test.git
 
+## Acceder al Directorio del Proyecto 
+cd taskflow-ia-test
+
 ## Crear entorno virtual	
 python -m venv venv
 
