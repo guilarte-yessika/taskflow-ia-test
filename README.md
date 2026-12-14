@@ -16,11 +16,20 @@ python -m pip install -r requirements-test.txt
 ## Instalar Chromium	
 python -m playwright install chromium
 
-## Ejecutar todas las pruebas	
-python -m pytest tests/ -v
+## Ejecutar Pruebas Unitarias
+python -m pytest tests/test_model_tarea.py tests/test_service_tarea.py -v
+
+## Ejecutar Pruebas de integración
+python -m pytest tests/test_api_tasks.py -v
 
 ## Ejecutar pruebas de interfaz	
 python -m pytest tests/ui/ -v
 
+## Ejecutar todas las pruebas	
+python -m pytest tests/ -v
+
 ## Generar cobertura	
 python -m pytest tests/ --cov=models --cov=services --cov=routes --cov-report=html
+
+## Consulta del informe HTML de cobertura
+start htmlcov/index.html
