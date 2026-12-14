@@ -1,5 +1,5 @@
 ## Clonar repositorio	
-git clone URL_DEL_REPOSITORIO
+git clone https://github.com/guilarte-yessika/taskflow-ia-test.git
 
 ## Crear entorno virtual	
 python -m venv venv
