@@ -1,0 +1,20 @@
+[run]
+
+# Módulos productivos que se medirán.
+source =
+    app
+    config
+    models
+    routes
+    services
+
+# Archivos excluidos del análisis.
+omit =
+    */tests/*
+    */venv/*
+    */test_db.py
+
+[report]
+
+show_missing = True
+skip_empty = True

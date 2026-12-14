@@ -1,79 +1,85 @@
 """
 Archivo: models/tarea.py
 
-Modelo de datos para la entidad Tarea utilizando
-Flask, SQLAlchemy y SQLite.
+Modelo de datos de TaskFlow IA.
 
-Este modelo representa la estructura principal
-de la aplicación TaskFlow IA.
+INC-02:
+Se sustituye datetime.utcnow() por una función
+compatible con las recomendaciones actuales
+de Python para trabajar con fechas UTC.
+
+La representación almacenada continúa siendo
+UTC sin zona horaria, para conservar la
+compatibilidad con la base SQLite existente.
 """
 
-from flask_sqlalchemy import SQLAlchemy
-from datetime import datetime
+from datetime import datetime, timezone
 
-# Instancia global de SQLAlchemy
+from flask_sqlalchemy import SQLAlchemy
+
+
 db = SQLAlchemy()
 
 
+def obtener_fecha_utc():
+    """
+    Genera la fecha actual en UTC.
+
+    Se utiliza datetime.now(timezone.utc)
+    y se elimina la información de zona horaria
+    para mantener el formato del modelo existente.
+    """
+
+    return datetime.now(timezone.utc).replace(
+        tzinfo=None
+    )
+
+
 class Tarea(db.Model):
-    """
-    Entidad Tarea.
 
-    Cada registro almacenará la información
-    de una tarea gestionada por el usuario.
-    """
-
-    # Nombre de la tabla en SQLite
     __tablename__ = "tareas"
 
-    # Identificador único de la tarea
+    # Identificador único.
     id = db.Column(
         db.Integer,
         primary_key=True,
         autoincrement=True
     )
 
-    # Título de la tarea
-    # Campo obligatorio
+    # Título obligatorio.
     titulo = db.Column(
         db.String(150),
         nullable=False
     )
 
-    # Descripción detallada
+    # Descripción opcional.
     descripcion = db.Column(
         db.Text,
         nullable=True
     )
 
-    # Prioridad de la tarea
-    # Valores permitidos:
-    # Alta, Media, Baja
+    # Prioridad por defecto.
     prioridad = db.Column(
         db.String(20),
         nullable=False,
         default="Media"
     )
 
-    # Estado actual de la tarea
-    # Valores permitidos:
-    # Pendiente
-    # En Progreso
-    # Completada
+    # Estado inicial.
     estado = db.Column(
         db.String(20),
         nullable=False,
         default="Pendiente"
     )
 
-    # Fecha de creación automática
+    # INC-02: Fecha UTC sin utilizar utcnow().
     fecha_creacion = db.Column(
         db.DateTime,
         nullable=False,
-        default=datetime.utcnow
+        default=obtener_fecha_utc
     )
 
-    # Fecha límite para completar la tarea
+    # Fecha de vencimiento opcional.
     fecha_vencimiento = db.Column(
         db.Date,
         nullable=True
@@ -81,9 +87,8 @@ class Tarea(db.Model):
 
     def to_dict(self):
         """
-        Convierte el objeto Tarea en un
-        diccionario para respuestas JSON
-        de la API REST.
+        Convierte la entidad en un diccionario
+        compatible con respuestas JSON.
         """
 
         return {
@@ -104,13 +109,11 @@ class Tarea(db.Model):
 
     def __repr__(self):
         """
-        Representación legible para
-        depuración y logs.
+        Representación textual para depuración.
         """
 
         return (
-            f"<Tarea "
-            f"id={self.id}, "
+            f"<Tarea id={self.id}, "
             f"titulo='{self.titulo}', "
             f"estado='{self.estado}'>"
         )

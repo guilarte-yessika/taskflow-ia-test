@@ -1,24 +1,16 @@
 """
 Archivo: services/tarea_service.py
 
-Responsabilidad:
-Centralizar la lógica de negocio asociada a la entidad Tarea.
+Proyecto: TaskFlow IA
 
-Incidencia corregida:
-------------------------------------------------------------
-Error:
-SQLite Date type only accepts Python date objects as input.
+INC-02:
+Actualización de métodos obsoletos de SQLAlchemy.
 
-Causa:
-La API recibía el campo fecha_vencimiento como string
-desde el JSON del request y se intentaba guardar
-directamente en una columna SQLAlchemy de tipo Date.
+INC-04:
+Conservación y validación del tratamiento de fechas.
 
-Solución:
-Se agrega una función interna para convertir la fecha
-recibida en formato YYYY-MM-DD a un objeto date de Python
-antes de persistirla en SQLite.
-------------------------------------------------------------
+Se mantiene la interfaz pública del servicio para
+garantizar compatibilidad con routes/tarea_routes.py.
 """
 
 from datetime import datetime
@@ -31,19 +23,16 @@ class TareaService:
     @staticmethod
     def convertir_fecha(fecha_str):
         """
-        Convierte una fecha recibida desde JSON
+        Convierte una fecha en formato YYYY-MM-DD
         al tipo date requerido por SQLAlchemy.
 
-        Ejemplo de entrada:
-        "2026-11-30"
+        INC-04:
+        Se mantiene la corrección aplicada
+        durante la Actividad 1.
 
-        Resultado:
-        datetime.date(2026, 11, 30)
-
-        Se agrega debido a la incidencia:
-
-        SQLite Date type only accepts Python date objects
-        as input.
+        Si la fecha es inválida, se genera
+        ValueError para que pueda ser gestionado
+        por la capa HTTP.
         """
 
         if not fecha_str:
@@ -57,13 +46,16 @@ class TareaService:
     @staticmethod
     def obtener_todas(prioridad=None, estado=None):
         """
-        Obtiene todas las tareas.
+        Obtiene tareas aplicando filtros opcionales.
 
-        Permite aplicar filtros opcionales
-        por prioridad y estado.
+        Permite:
+        - Consultar todas las tareas.
+        - Filtrar por prioridad.
+        - Filtrar por estado.
+        - Combinar ambos filtros.
         """
 
-        query = Tarea.query
+        query = db.select(Tarea)
 
         if prioridad:
             query = query.filter_by(
@@ -75,26 +67,29 @@ class TareaService:
                 estado=estado
             )
 
-        return query.all()
+        return db.session.execute(
+            query
+        ).scalars().all()
 
     @staticmethod
     def obtener_por_id(id_tarea):
         """
-        Consulta una tarea específica
-        mediante su identificador.
+        INC-02:
+        Sustituye Query.get() por Session.get().
         """
 
-        return Tarea.query.get(id_tarea)
+        return db.session.get(
+            Tarea,
+            id_tarea
+        )
 
     @staticmethod
     def crear(data):
         """
         Registra una nueva tarea.
 
-        Corrección aplicada:
-        Se convierte fecha_vencimiento
-        de string a objeto date antes
-        de realizar el INSERT.
+        Convierte la fecha antes de persistirla
+        para evitar errores de tipo SQLite Date.
         """
 
         fecha_vencimiento = (
@@ -122,15 +117,18 @@ class TareaService:
     @staticmethod
     def actualizar(id_tarea, data):
         """
-        Actualiza los datos de una tarea existente.
+        Actualiza una tarea existente.
 
-        Corrección aplicada:
-        Se convierte fecha_vencimiento
-        de string a objeto date antes
-        de realizar el UPDATE.
+        INC-02:
+        Utiliza db.get_or_404().
+
+        INC-04:
+        Convierte fecha_vencimiento cuando
+        está presente en la solicitud.
         """
 
-        tarea = Tarea.query.get_or_404(
+        tarea = db.get_or_404(
+            Tarea,
             id_tarea
         )
 
@@ -153,7 +151,7 @@ class TareaService:
 
             tarea.fecha_vencimiento = (
                 TareaService.convertir_fecha(
-                    data.get("fecha_vencimiento")
+                    data["fecha_vencimiento"]
                 )
             )
 
@@ -166,13 +164,13 @@ class TareaService:
         """
         Modifica el estado de una tarea.
 
-        Estados válidos:
-        - Pendiente
-        - En Progreso
-        - Completada
+        INC-02:
+        Se utiliza db.get_or_404() para
+        recuperar el registro.
         """
 
-        tarea = Tarea.query.get_or_404(
+        tarea = db.get_or_404(
+            Tarea,
             id_tarea
         )
 
@@ -185,10 +183,14 @@ class TareaService:
     @staticmethod
     def eliminar(id_tarea):
         """
-        Elimina una tarea de la base de datos.
+        Elimina físicamente una tarea.
+
+        INC-02:
+        Se utiliza db.get_or_404().
         """
 
-        tarea = Tarea.query.get_or_404(
+        tarea = db.get_or_404(
+            Tarea,
             id_tarea
         )
 
